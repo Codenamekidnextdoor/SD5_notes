@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Software Architecture — Study Notes</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --card: #13161e;
+    --card2: #1a1e28;
+    --accent: #f0c060;
+    --accent2: #6eb5ff;
+    --accent3: #a8ff78;
+    --accent4: #ff7eb3;
+    --text: #e8eaf0;
+    --muted: #8890a8;
+    --border: #252a38;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+  .hero {
+    background: linear-gradient(135deg, #0d0f14 0%, #1a1030 50%, #0d1a1a 100%);
+    padding: 80px 40px 60px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -80px; left: -80px;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(240,192,96,0.12) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -60px; right: -60px;
+    width: 250px; height: 250px;
+    background: radial-gradient(circle, rgba(110,181,255,0.10) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 3.2rem;
+    color: var(--accent);
+    letter-spacing: -1px;
+    position: relative;
+    z-index: 1;
+  }
+  .hero p {
+    color: var(--muted);
+    margin-top: 12px;
+    font-size: 1.1rem;
+    position: relative;
+    z-index: 1;
+  }
+  .badge-row {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 22px;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 1;
+  }
+  .badge {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+  }
+  .container { max-width: 900px; margin: 0 auto; padding: 48px 28px; }
+  .section { margin-bottom: 60px; }
+  .section-label {
+    font-size: 0.72rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 500;
+    margin-bottom: 10px;
+  }
+  h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    color: var(--text);
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+  }
+  h3 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--accent2);
+    margin: 28px 0 10px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .card-accent { border-left: 3px solid var(--accent); }
+  .card-blue { border-left: 3px solid var(--accent2); }
+  .card-green { border-left: 3px solid var(--accent3); }
+  .card-pink { border-left: 3px solid var(--accent4); }
+  .mnemonic {
+    background: linear-gradient(135deg, #1e1a08, #1a1e08);
+    border: 1px solid #4a3a10;
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin: 20px 0;
+  }
+  .mnemonic-label {
+    font-size: 0.72rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .mnemonic-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 4px;
+    margin-bottom: 12px;
+  }
+  .mnemonic-breakdown {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .mnemonic-item {
+    background: rgba(240,192,96,0.08);
+    border: 1px solid rgba(240,192,96,0.2);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 0.85rem;
+  }
+  .mnemonic-item strong { color: var(--accent); font-family: 'JetBrains Mono', monospace; }
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    background: #1e2230;
+    color: var(--accent3);
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 0.85em;
+  }
+  pre {
+    background: #111420;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.83rem;
+    line-height: 1.6;
+  }
+  .kw { color: #ff79c6; }
+  .cls { color: #8be9fd; }
+  .fn { color: #50fa7b; }
+  .str { color: #f1fa8c; }
+  .cmt { color: #6272a4; font-style: italic; }
+  .attr { color: var(--accent); }
+  ul { padding-left: 22px; }
+  ul li { margin-bottom: 6px; color: var(--text); }
+  ul li::marker { color: var(--accent); }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media(max-width:600px){ .grid-2 { grid-template-columns: 1fr; } }
+  .tag {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+  .tag-yellow { background: rgba(240,192,96,0.15); color: var(--accent); }
+  .tag-blue { background: rgba(110,181,255,0.15); color: var(--accent2); }
+  .tag-green { background: rgba(168,255,120,0.15); color: var(--accent3); }
+  .tag-pink { background: rgba(255,126,179,0.15); color: var(--accent4); }
+
+  /* UML DIAGRAMS */
+  .uml-wrap { overflow-x: auto; margin: 20px 0; }
+  .uml-svg-container {
+    background: #f8f8f2;
+    border-radius: 12px;
+    padding: 24px;
+    display: inline-block;
+    min-width: 100%;
+  }
+  svg text { font-family: 'DM Sans', sans-serif; }
+
+  /* Class diagram */
+  .class-box { fill: #003566; stroke: #005f99; stroke-width:1.5; rx:6; }
+  .class-header { fill: #005f99; }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+  .highlight-box {
+    background: rgba(110,181,255,0.07);
+    border: 1px solid rgba(110,181,255,0.2);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin: 14px 0;
+  }
+  .view-grid {
+    display: grid;
+    grid-template-columns: repeat(2,1fr);
+    gap: 14px;
+    margin: 20px 0;
+  }
+  @media(max-width:600px){ .view-grid { grid-template-columns: 1fr; } }
+  .view-card {
+    border-radius: 12px;
+    padding: 18px;
+    border: 1px solid var(--border);
+  }
+  .view-title {
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin-bottom: 6px;
+  }
+  .view-sub { font-size: 0.82rem; color: var(--muted); }
+  .toc { background: var(--card2); border-radius: 14px; padding: 24px; margin-bottom: 40px; border: 1px solid var(--border); }
+  .toc h3 { color: var(--accent); margin: 0 0 16px; font-family: 'Playfair Display', serif; font-size: 1.1rem; }
+  .toc ol { padding-left: 20px; }
+  .toc li { margin-bottom: 8px; }
+  .toc a { color: var(--accent2); text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+  .callout {
+    display: flex;
+    gap: 14px;
+    background: var(--card2);
+    border-radius: 10px;
+    padding: 16px;
+    margin: 14px 0;
+    align-items: flex-start;
+  }
+  .callout-icon { font-size: 1.3rem; flex-shrink: 0; }
+  .callout-body { font-size: 0.92rem; }
+  .compare-table { width:100%; border-collapse:collapse; margin:16px 0; }
+  .compare-table th { background: #1a1e28; color: var(--accent); font-size:0.82rem; letter-spacing:1px; text-transform:uppercase; padding:10px 14px; text-align:left; border-bottom:1px solid var(--border); }
+  .compare-table td { padding:10px 14px; border-bottom:1px solid var(--border); font-size:0.9rem; color:var(--text); }
+  .compare-table tr:hover td { background: rgba(255,255,255,0.02); }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>Software Architecture</h1>
+  <p>Study Notes · S5 Lecture · Comprehensive + Memorable</p>
+  <div class="badge-row">
+    <span class="badge">🏗 Architecture</span>
+    <span class="badge">🔷 UML Diagrams</span>
+    <span class="badge">🗂 4+1 Views</span>
+    <span class="badge">🧠 Mnemonics</span>
+    <span class="badge">💻 Code Examples</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="toc">
+    <h3>📑 Table of Contents</h3>
+    <ol>
+      <li><a href="#sa">What is Software Architecture?</a></li>
+      <li><a href="#decomp">System Decomposition (MAE)</a></li>
+      <li><a href="#decisions">Architectural Decisions</a></li>
+      <li><a href="#styles">Architectural Styles</a></li>
+      <li><a href="#41">4+1 Architectural View Model</a></li>
+      <li><a href="#logical">Logical View — Class & State Diagrams</a></li>
+      <li><a href="#dev">Development View — Component Diagrams</a></li>
+      <li><a href="#process">Process View — Activity & Sequence Diagrams</a></li>
+      <li><a href="#physical">Physical View — Deployment Diagrams</a></li>
+      <li><a href="#scenario">Scenario View — Use Case Diagrams</a></li>
+    </ol>
+  </div>
+
+  <!-- 1. WHAT IS SOFTWARE ARCHITECTURE -->
+  <div class="section" id="sa">
+    <div class="section-label">Section 01</div>
+    <h2>What is Software Architecture?</h2>
+
+    <div class="card card-accent">
+      <strong>Definition:</strong> Software architecture is the set of <em>high-level decisions</em> that determine the <strong>structure</strong> of a software solution — the parts and the relationships between parts.
+    </div>
+
+    <ul>
+      <li>Decisions are made <strong>early</strong> in the design process and affect large parts of the system.</li>
+      <li>They are <strong>hard to modify later</strong> — choose carefully!</li>
+      <li>Aim to use <strong>well-known, proven</strong> solutions for similar problems.</li>
+      <li>Architecture is <em>not a phase</em> — it exists at any point in development.</li>
+    </ul>
+
+    <div class="callout">
+      <div class="callout-icon">⚡</div>
+      <div class="callout-body"><strong>Architecture vs Design:</strong> Architecture → <em>non-functional requirements</em> + system decomposition. Design → <em>functional requirements</em> implementation. The border isn't always clear!</div>
+    </div>
+
+    <h3>Software Hierarchy (from small to large)</h3>
+    <div class="mnemonic">
+      <div class="mnemonic-label">Abbreviation</div>
+      <div class="mnemonic-title">D  A  O  M  C  S  SS</div>
+      <div class="mnemonic-breakdown">
+        <span class="mnemonic-item"><strong>D</strong>ata/Memory</span>
+        <span class="mnemonic-item"><strong>A</strong>lgorithms</span>
+        <span class="mnemonic-item"><strong>O</strong>bjects</span>
+        <span class="mnemonic-item"><strong>M</strong>odules</span>
+        <span class="mnemonic-item"><strong>C</strong>omponents</span>
+        <span class="mnemonic-item"><strong>S</strong>ystem</span>
+        <span class="mnemonic-item"><strong>SS</strong> System of Systems</span>
+      </div>
+      <p style="margin-top:10px; font-size:0.85rem; color:var(--muted)">Mnemonic: <em>"Darn Algorithms Often Make Complex Software Situations"</em></p>
+    </div>
+  </div>
+
+  <!-- 2. SYSTEM DECOMPOSITION -->
+  <div class="section" id="decomp">
+    <div class="section-label">Section 02</div>
+    <h2>System Decomposition — Why?</h2>
+    <p>Breaking a complex system into smaller, manageable components using 3 key principles:</p>
+
+    <div class="mnemonic">
+      <div class="mnemonic-label">Mnemonic</div>
+      <div class="mnemonic-title">M  A  E</div>
+      <div class="mnemonic-breakdown">
+        <span class="mnemonic-item"><strong>M</strong>odularity — Divide &amp; Conquer</span>
+        <span class="mnemonic-item"><strong>A</strong>bstraction — Don't Reinvent the Wheel</span>
+        <span class="mnemonic-item"><strong>E</strong>ncapsulation — Separation of Concerns</span>
+      </div>
+      <p style="margin-top:10px; font-size:0.85rem; color:var(--muted)">Phrase: <em>"Make Amazing Engines"</em></p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card card-blue">
+        <strong style="color:var(--accent2)">🧩 Modularity</strong><br>
+        Divide-and-conquer. Little problems are easier to solve than big ones.
+      </div>
+      <div class="card card-green">
+        <strong style="color:var(--accent3)">🔄 Abstraction</strong><br>
+        Focus on creative parts; reuse what already exists.
+      </div>
+      <div class="card card-pink" style="grid-column: span 2">
+        <strong style="color:var(--accent4)">🔒 Encapsulation</strong><br>
+        Decouple unrelated parts so each can evolve separately. Supports flexibility.
+      </div>
+    </div>
+
+    <h3>Code Example — Encapsulation</h3>
+    <pre><span class="kw">class</span> <span class="cls">PaymentProcessor</span>:
+    <span class="cmt"># Encapsulated — internal details hidden from outside</span>
+    <span class="kw">def</span> <span class="fn">__init__</span>(self):
+        self.<span class="attr">_gateway</span> = <span class="cls">StripeGateway</span>()   <span class="cmt"># internal detail</span>
+
+    <span class="kw">def</span> <span class="fn">charge</span>(self, amount, card):
+        <span class="cmt"># public interface — callers don't care HOW it works</span>
+        <span class="kw">return</span> self.<span class="attr">_gateway</span>.<span class="fn">process</span>(amount, card)
+
+<span class="cmt"># OrderService only knows the PUBLIC interface</span>
+<span class="kw">class</span> <span class="cls">OrderService</span>:
+    <span class="kw">def</span> <span class="fn">checkout</span>(self, cart, card):
+        processor = <span class="cls">PaymentProcessor</span>()
+        processor.<span class="fn">charge</span>(cart.total, card)   <span class="cmt"># separation of concerns</span></pre>
+  </div>
+
+  <!-- 3. ARCHITECTURAL DECISIONS -->
+  <div class="section" id="decisions">
+    <div class="section-label">Section 03</div>
+    <h2>Architectural Decisions</h2>
+
+    <p>A decision is "architectural" if it <strong>cannot</strong> be made from a narrower, local perspective.</p>
+
+    <h3>Three Key Decision Areas</h3>
+    <div class="mnemonic">
+      <div class="mnemonic-label">Abbreviation</div>
+      <div class="mnemonic-title">S  C  C</div>
+      <div class="mnemonic-breakdown">
+        <span class="mnemonic-item"><strong>S</strong>ystem Decomposition</span>
+        <span class="mnemonic-item"><strong>C</strong>ross-cutting Concerns</span>
+        <span class="mnemonic-item"><strong>C</strong>onceptual Integrity</span>
+      </div>
+      <p style="margin-top:10px; font-size:0.85rem; color:var(--muted)">Phrase: <em>"Smart Choices Create"</em> great architecture</p>
+    </div>
+
+    <table class="compare-table">
+      <tr><th>Decision Area</th><th>Question Asked</th><th>Example</th></tr>
+      <tr><td><strong>System Decomposition</strong></td><td>How do we break the system up?</td><td>Microservices vs Monolith</td></tr>
+      <tr><td><strong>Cross-cutting Concerns</strong></td><td>What are the non-functional requirements?</td><td>Security, Performance, Scalability</td></tr>
+      <tr><td><strong>Conceptual Integrity</strong></td><td>Does the system make sense as a whole?</td><td>Consistent API conventions</td></tr>
+    </table>
+
+    <h3>Compromise Factors</h3>
+    <p style="color:var(--muted); font-size:0.88rem; margin-bottom:10px">Every architectural decision involves trade-offs between:</p>
+    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px">
+      <code>Business priorities</code> <code>Available resources</code> <code>Target customers</code>
+      <code>Tech trends</code> <code>Backward compat.</code> <code>Security</code>
+      <code>Reliability</code> <code>Scalability</code>
+    </div>
+  </div>
+
+  <!-- 4. ARCHITECTURAL STYLES -->
+  <div class="section" id="styles">
+    <div class="section-label">Section 04</div>
+    <h2>Architectural Styles</h2>
+    <div class="card card-accent">
+      An <strong>architectural style</strong> (or pattern) is a general, reusable solution to a commonly occurring problem in software architecture. Different from, but related to, design patterns.
+    </div>
+
+    <h3>Common Styles</h3>
+    <div style="display:flex; flex-wrap:wrap; gap:8px; margin: 14px 0;">
+      <span class="tag tag-yellow">Monolithic</span>
+      <span class="tag tag-blue">Client-Server</span>
+      <span class="tag tag-green">Peer-to-Peer</span>
+      <span class="tag tag-pink">Multi-Tier</span>
+      <span class="tag tag-yellow">Pipe & Filter</span>
+      <span class="tag tag-blue">Database-Centric</span>
+      <span class="tag tag-green">Event-Driven</span>
+      <span class="tag tag-pink">Microservices</span>
+      <span class="tag tag-yellow">Microkernel</span>
+      <span class="tag tag-blue">REST</span>
+      <span class="tag tag-green">Service-Oriented</span>
+      <span class="tag tag-pink">Space-Based</span>
+    </div>
+
+    <h3>Client-Server Code Example</h3>
+    <pre><span class="cmt"># Client-Server architectural style example</span>
+<span class="kw">import</span> requests
+
+<span class="cmt"># CLIENT — only knows about the API interface</span>
+<span class="kw">class</span> <span class="cls">WebClient</span>:
+    <span class="kw">def</span> <span class="fn">get_users</span>(self):
+        response = requests.<span class="fn">get</span>(<span class="str">"https://api.example.com/users"</span>)
+        <span class="kw">return</span> response.<span class="fn">json</span>()
+
+<span class="cmt"># SERVER — handles logic, returns data</span>
+<span class="kw">from</span> flask <span class="kw">import</span> Flask, jsonify
+app = <span class="cls">Flask</span>(__name__)
+
+@app.<span class="fn">route</span>(<span class="str">'/users'</span>)
+<span class="kw">def</span> <span class="fn">get_users</span>():
+    users = <span class="cls">UserDB</span>.<span class="fn">fetch_all</span>()
+    <span class="kw">return</span> <span class="fn">jsonify</span>(users)   <span class="cmt"># client doesn't need to know DB details</span></pre>
+  </div>
+
+  <!-- 5. 4+1 VIEW MODEL -->
+  <div class="section" id="41">
+    <div class="section-label">Section 05</div>
+    <h2>4+1 Architectural View Model</h2>
+    <p>Developed by <strong>Philippe Kruchten</strong>. Describes architecture using 5 views (4 + scenarios).</p>
+
+    <div class="mnemonic">
+      <div class="mnemonic-label">Mnemonic — Remember all 5 views</div>
+      <div class="mnemonic-title">L  D  P  P  S</div>
+      <div class="mnemonic-breakdown">
+        <span class="mnemonic-item"><strong>L</strong>ogical</span>
+        <span class="mnemonic-item"><strong>D</strong>evelopment</span>
+        <span class="mnemonic-item"><strong>P</strong>rocess</span>
+        <span class="mnemonic-item"><strong>P</strong>hysical</span>
+        <span class="mnemonic-item"><strong>S</strong>cenarios</span>
+      </div>
+      <p style="margin-top:10px; font-size:0.85rem; color:var(--muted)">Phrase: <em>"Lazy Dogs Play Past Sundown"</em></p>
+    </div>
+
+    <div class="view-grid">
+      <div class="view-card" style="background:#141a10; border-color:#2a4020">
+        <div class="view-title" style="color:var(--accent3)">🔷 Logical View</div>
+        <div class="view-sub">Functionality for users<br>UML: Class Diagram, State Diagram</div>
+      </div>
+      <div class="view-card" style="background:#10141a; border-color:#20304a">
+        <div class="view-title" style="color:var(--accent2)">🔧 Development View</div>
+        <div class="view-sub">Programmer's perspective<br>UML: Component Diagram</div>
+      </div>
+      <div class="view-card" style="background:#1a1010; border-color:#4a2020">
+        <div class="view-title" style="color:var(--accent4)">⚙️ Process View</div>
+        <div class="view-sub">Runtime behaviour<br>UML: Activity Diagram, Sequence Diagram</div>
+      </div>
+      <div class="view-card" style="background:#14101a; border-color:#3a2050">
+        <div class="view-title" style="color:#c8a8ff)">🖥️ Physical View</div>
+        <div class="view-sub">Hardware distribution<br>UML: Deployment Diagram</div>
+      </div>
+      <div class="view-card" style="grid-column:span 2; background:#1a1608; border-color:#4a3808">
+        <div class="view-title" style="color:var(--accent)">🎭 Scenarios ("+1")</div>
+        <div class="view-sub">Use case interactions; ties all views together<br>UML: Use Case Diagram</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. LOGICAL VIEW -->
+  <div class="section" id="logical">
+    <div class="section-label">Section 06</div>
+    <h2>Logical View</h2>
+    <p>Concerned with <strong>functionality provided to users</strong>. Decomposes the system into objects and classes.</p>
+
+    <h3>Class Diagrams</h3>
+    <div class="callout">
+      <div class="callout-icon">📌</div>
+      <div class="callout-body"><strong>Static view</strong> of classes and objects. Shows attributes, operations, and relationships. Can be generated from code.</div>
+    </div>
+
+    <!-- UML Class Diagram SVG -->
+    <div class="uml-wrap">
+      <div class="uml-svg-container">
+        <svg width="620" height="340" viewBox="0 0 620 340" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:auto">
+          <defs>
+            <marker id="arrow" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+              <polygon points="0 0, 10 3.5, 0 7" fill="#333"/>
+            </marker>
+            <marker id="arrow-hollow" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto">
+              <polygon points="0 0, 12 5, 0 10" fill="white" stroke="#333" stroke-width="1.5"/>
+            </marker>
+            <marker id="diamond" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto">
+              <polygon points="5 0, 10 5, 5 10, 0 5" fill="white" stroke="#333" stroke-width="1.5"/>
+            </marker>
+          </defs>
+
+          <!-- Customer class -->
+          <rect x="20" y="40" width="175" height="130" rx="4" fill="#1565c0" stroke="#1e88e5" stroke-width="1.5"/>
+          <rect x="20" y="40" width="175" height="32" rx="4" fill="#1e88e5"/>
+          <text x="107" y="62" text-anchor="middle" fill="white" font-size="14" font-weight="700">Customer</text>
+          <line x1="20" y1="72" x2="195" y2="72" stroke="#1e88e5" stroke-width="1"/>
+          <text x="30" y="92" fill="#b3d9ff" font-size="11"># CustomerID : Int</text>
+          <text x="30" y="108" fill="#b3d9ff" font-size="11"># CustomerName : String</text>
+          <text x="30" y="124" fill="#b3d9ff" font-size="11"># Address : String</text>
+          <line x1="20" y1="132" x2="195" y2="132" stroke="#1e88e5" stroke-width="1"/>
+          <text x="30" y="150" fill="#b3d9ff" font-size="11">+ AddCustomer()</text>
+          <text x="30" y="164" fill="#b3d9ff" font-size="11">+ EditCustomer()</text>
+
+          <!-- Order class -->
+          <rect x="420" y="40" width="180" height="150" rx="4" fill="#1565c0" stroke="#1e88e5" stroke-width="1.5"/>
+          <rect x="420" y="40" width="180" height="32" rx="4" fill="#1e88e5"/>
+          <text x="510" y="62" text-anchor="middle" fill="white" font-size="14" font-weight="700">Order</text>
+          <line x1="420" y1="72" x2="600" y2="72" stroke="#1e88e5" stroke-width="1"/>
+          <text x="430" y="92" fill="#b3d9ff" font-size="11"># OrderId : Int</text>
+          <text x="430" y="108" fill="#b3d9ff" font-size="11"># CustomerId : Int</text>
+          <text x="430" y="124" fill="#b3d9ff" font-size="11"># ProductId : Int</text>
+          <text x="430" y="140" fill="#b3d9ff" font-size="11"># Amount : Float</text>
+          <line x1="420" y1="148" x2="600" y2="148" stroke="#1e88e5" stroke-width="1"/>
+          <text x="430" y="165" fill="#b3d9ff" font-size="11">+ CreateOrder()</text>
+          <text x="430" y="181" fill="#b3d9ff" font-size="11">+ EditOrder(Int OrderId)</text>
+
+          <!-- Association line Customer-Order -->
+          <line x1="195" y1="110" x2="420" y2="110" stroke="#333" stroke-width="1.5" marker-end="url(#arrow)"/>
+          <text x="270" y="103" fill="#555" font-size="11" font-weight="600">0..1</text>
+          <text x="375" y="103" fill="#555" font-size="11" font-weight="600">1..*</text>
+
+          <!-- Product class -->
+          <rect x="420" y="240" width="180" height="90" rx="4" fill="#1b5e20" stroke="#43a047" stroke-width="1.5"/>
+          <rect x="420" y="240" width="180" height="32" rx="4" fill="#43a047"/>
+          <text x="510" y="262" text-anchor="middle" fill="white" font-size="14" font-weight="700">Product</text>
+          <line x1="420" y1="272" x2="600" y2="272" stroke="#43a047" stroke-width="1"/>
+          <text x="430" y="292" fill="#b9f6ca" font-size="11"># ProductId : Int</text>
+          <text x="430" y="308" fill="#b9f6ca" font-size="11"># ProductPrice : Float</text>
+          <line x1="505" y1="240" x2="505" y2="195" stroke="#333" stroke-width="1.5"/>
+          <polygon points="505,195 499,208 511,208" fill="white" stroke="#333" stroke-width="1.5"/>
+
+          <!-- Legend -->
+          <text x="20" y="300" fill="#666" font-size="11" font-weight="600">Legend:</text>
+          <line x1="20" y1="316" x2="50" y2="316" stroke="#333" stroke-width="1.5" marker-end="url(#arrow)"/>
+          <text x="55" y="320" fill="#555" font-size="11">Association</text>
+          <polygon points="100,309 106,316 100,323 94,316" fill="white" stroke="#333" stroke-width="1.5"/>
+          <line x1="106" y1="316" x2="130" y2="316" stroke="#333" stroke-width="1.5"/>
+          <text x="135" y="320" fill="#555" font-size="11">Aggregation</text>
+          <line x1="200" y1="316" x2="230" y2="316" stroke="#333" stroke-width="1.5"/>
+          <polygon points="230,309 236,316 230,323 224,316" fill="#555" stroke="#333" stroke-width="1"/>
+          <text x="240" y="320" fill="#555" font-size="11">Composition</text>
+        </svg>
+        <p style="text-align:center; color:#555; font-size:12px; margin-top:8px">Class Diagram — Order Processing System</p>
+      </div>
+    </div>
+
+    <h3>Class Diagram Notation Quick Reference</h3>
+    <table class="compare-table">
+      <tr><th>Symbol</th><th>Meaning</th></tr>
+      <tr><td><code>+</code></td><td>Public</td></tr>
+      <tr><td><code>-</code></td><td>Private</td></tr>
+      <tr><td><code>#</code></td><td>Protected</td></tr>
+      <tr><td><code>~</code></td><td>Package</td></tr>
+      <tr><td>Solid arrow →</td><td>Association</td></tr>
+      <tr><td>Hollow triangle →</td><td>Inheritance</td></tr>
+      <tr><td>Open diamond ◇</td><td>Aggregation</td></tr>
+      <tr><td>Filled diamond ◆</td><td>Composition</td></tr>
+    </table>
+
+    <h3>State Diagrams</h3>
+    <div class="callout">
+      <div class="callout-icon">📌</div>
+      <div class="callout-body">State diagrams give a <strong>dynamic view</strong> of objects — their lifetime from creation to termination. Transitions can have <strong>Triggers</strong>, <strong>Guards</strong>, and <strong>Effects</strong>.</div>
+    </div>
+
+    <!-- State Diagram SVG -->
+    <div class="uml-wrap">
+      <div class="uml-svg-container">
+        <svg width="520" height="220" viewBox="0 0 520 220" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:auto">
+          <defs>
+            <marker id="sarrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+              <polygon points="0 0, 8 3, 0 6" fill="#333"/>
+            </marker>
+          </defs>
+          <!-- Start -->
+          <circle cx="60" cy="110" r="14" fill="#333"/>
+          <text x="60" y="80" text-anchor="middle" fill="#555" font-size="11" font-weight="600">Start</text>
+          <!-- Arrow start to waiting -->
+          <line x1="74" y1="110" x2="140" y2="110" stroke="#333" stroke-width="1.5" marker-end="url(#sarrow)"/>
+          <text x="80" y="102" fill="#555" font-size="10">Card Swiped</text>
+          <!-- Waiting state -->
+          <rect x="140" y="85" width="120" height="50" rx="10" fill="#e3f2fd" stroke="#1e88e5" stroke-width="2"/>
+          <text x="200" y="115" text-anchor="middle" fill="#1565c0" font-size="13" font-weight="600">Waiting for PIN</text>
+          <!-- Arrow waiting -> pin verification -->
+          <path d="M260,96 C310,60 360,60 380,96" stroke="#333" stroke-width="1.5" fill="none" marker-end="url(#sarrow)"/>
+          <text x="295" y="62" fill="#555" font-size="10">PIN Entered</text>
+          <!-- Arrow pin verification -> waiting (rejected) -->
+          <path d="M380,124 C360,155 310,155 260,124" stroke="#e53935" stroke-width="1.5" fill="none" marker-end="url(#sarrow)"/>
+          <text x="300" y="170" fill="#e53935" font-size="10">PIN Rejected</text>
+          <!-- PIN Verification state -->
+          <rect x="350" y="85" width="130" height="50" rx="10" fill="#e3f2fd" stroke="#1e88e5" stroke-width="2"/>
+          <text x="415" y="115" text-anchor="middle" fill="#1565c0" font-size="13" font-weight="600">PIN Verification</text>
+          <!-- Arrow to end state -->
+          <line x1="415" y1="85" x2="415" y2="42" stroke="#333" stroke-width="1.5" marker-end="url(#sarrow)"/>
+          <text x="420" y="70" fill="#555" font-size="10">PIN Auth</text>
+          <!-- End state -->
+          <circle cx="415" cy="28" r="12" fill="white" stroke="#333" stroke-width="2"/>
+          <circle cx="415" cy="28" r="7" fill="#333"/>
+          <text x="415" y="14" text-anchor="middle" fill="#555" font-size="10">User Identified</text>
+        </svg>
+        <p style="text-align:center;color:#555;font-size:12px;margin-top:8px">State Diagram — ATM PIN Authentication</p>
+      </div>
+    </div>
+
+    <h3>State Diagram Key Symbols</h3>
+    <table class="compare-table">
+      <tr><th>Symbol</th><th>Meaning</th></tr>
+      <tr><td>Filled circle ●</td><td>Initial state</td></tr>
+      <tr><td>Rectangle</td><td>State</td></tr>
+      <tr><td>Arrow with label</td><td>Transition (Trigger [Guard] / Effect)</td></tr>
+      <tr><td>Diamond ◆</td><td>Choice / Decision</td></tr>
+      <tr><td>Circle with outer ring ⊙</td><td>Termination state</td></tr>
+      <tr><td>Thick horizontal bar</td><td>Fork / Join (parallelism)</td></tr>
+    </table>
+  </div>
+
+  <!-- 7. DEVELOPMENT VIEW -->
+  <div class="section" id="dev">
+    <div class="section-label">Section 07</div>
+    <h2>Development View — Component Diagrams</h2>
+    <div class="card card-blue">
+      Concerned with software administration from the <strong>programmer's perspective</strong>. Focuses on <em>components</em> — modules of classes that represent independent subsystems with public interfaces.
+    </div>
+
+    <!-- Component Diagram SVG -->
+    <div class="uml-wrap">
+      <div class="uml-svg-container">
+        <svg width="580" height="200" viewBox="0 0 580 200" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:auto">
+          <defs>
+            <marker id="dep" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+              <polygon points="0 0, 8 3, 0 6" fill="#555"/>
+            </marker>
+          </defs>
+          <!-- WebStore subsystem -->
+          <rect x="20" y="20" width="240" height="160" rx="8" fill="#e3f2fd" stroke="#1e88e5" stroke-width="2"/>
+          <text x="130" y="42" text-anchor="middle" fill="#1565c0" font-size="12" font-weight="700">&lt;&lt;component&gt;&gt;</text>
+          <text x="130" y="56" text-anchor="middle" fill="#1565c0" font-size="13" font-weight="700">WebStore</text>
+
+          <!-- SearchEngine inside -->
+          <rect x="50" y="65" width="110" height="40" rx="4" fill="#bbdefb" stroke="#1e88e5" stroke-width="1"/>
+          <text x="105" y="88" text-anchor="middle" fill="#1565c0" font-size="11">&lt;&lt;component&gt;&gt;</text>
+          <text x="105" y="101" text-anchor="middle" fill="#1565c0" font-size="11">:SearchEngine</text>
+
+          <!-- Provided interface ball -->
+          <circle cx="165" cy="85" r="8" fill="white" stroke="#1e88e5" stroke-width="1.5"/>
+          <line x1="165" y1="85" x2="185" y2="85" stroke="#555" stroke-width="1.5"/>
+
+          <!-- Shopping Cart inside -->
+          <rect x="50" y="125" width="110" height="40" rx="4" fill="#bbdefb" stroke="#1e88e5" stroke-width="1"/>
+          <text x="105" y="148" text-anchor="middle" fill="#1565c0" font-size="11">&lt;&lt;component&gt;&gt;</text>
+          <text x="105" y="161" text-anchor="middle" fill="#1565c0" font-size="11">:ShoppingCart</text>
+
+          <!-- Provided interface ball -->
+          <circle cx="165" cy="145" r="8" fill="white" stroke="#1e88e5" stroke-width="1.5"/>
+          <line x1="165" y1="145" x2="185" y2="145" stroke="#555" stroke-width="1.5"/>
+
+          <!-- Assembly connector line -->
+          <line x1="185" y1="85" x2="290" y2="85" stroke="#555" stroke-width="1.5"/>
+          <line x1="185" y1="145" x2="290" y2="145" stroke="#555" stroke-width="1.5"/>
+
+          <!-- Required interface socket -->
+          <path d="M290,75 Q305,85 290,95" stroke="#1e88e5" stroke-width="2" fill="none"/>
+          <path d="M290,135 Q305,145 290,155" stroke="#1e88e5" stroke-width="2" fill="none"/>
+
+          <!-- Warehouse subsystem -->
+          <rect x="320" y="20" width="240" height="160" rx="8" fill="#e8f5e9" stroke="#43a047" stroke-width="2"/>
+          <text x="440" y="42" text-anchor="middle" fill="#1b5e20" font-size="12" font-weight="700">&lt;&lt;component&gt;&gt;</text>
+          <text x="440" y="56" text-anchor="middle" fill="#1b5e20" font-size="13" font-weight="700">Warehouses</text>
+
+          <!-- Inventory inside -->
+          <rect x="350" y="65" width="110" height="40" rx="4" fill="#c8e6c9" stroke="#43a047" stroke-width="1"/>
+          <text x="405" y="88" text-anchor="middle" fill="#1b5e20" font-size="11">&lt;&lt;component&gt;&gt;</text>
+          <text x="405" y="101" text-anchor="middle" fill="#1b5e20" font-size="11">:Inventory</text>
+
+          <!-- Orders inside -->
+          <rect x="350" y="125" width="110" height="40" rx="4" fill="#c8e6c9" stroke="#43a047" stroke-width="1"/>
+          <text x="405" y="148" text-anchor="middle" fill="#1b5e20" font-size="11">&lt;&lt;component&gt;&gt;</text>
+          <text x="405" y="161" text-anchor="middle" fill="#1b5e20" font-size="11">:Orders</text>
+
+          <!-- Labels -->
+          <text x="130" y="192" text-anchor="middle" fill="#888" font-size="11">WebStore Subsystem</text>
+          <text x="440" y="192" text-anchor="middle" fill="#888" font-size="11">Warehouses Subsystem</text>
+
+          <!-- Port squares -->
+          <rect x="160" y="80" width="10" height="10" fill="white" stroke="#1e88e5" stroke-width="1.5"/>
+          <rect x="160" y="140" width="10" height="10" fill="white" stroke="#1e88e5" stroke-width="1.5"/>
+          <rect x="338" y="80" width="10" height="10" fill="white" stroke="#43a047" stroke-width="1.5"/>
+          <rect x="338" y="140" width="10" height="10" fill="white" stroke="#43a047" stroke-width="1.5"/>
+        </svg>
+        <p style="text-align:center;color:#555;font-size:12px;margin-top:8px">Component Diagram — WebStore and Warehouse Subsystems</p>
+      </div>
+    </div>
+
+    <h3>Component Diagram Notation</h3>
+    <table class="compare-table">
+      <tr><th>Symbol</th><th>Meaning</th></tr>
+      <tr><td>Rectangle with ⊞ icon</td><td>Component</td></tr>
+      <tr><td>Small square on border</td><td>Port</td></tr>
+      <tr><td>Ball (lollipop) ○—</td><td>Provided interface</td></tr>
+      <tr><td>Socket (half-circle) ⌒</td><td>Required interface</td></tr>
+      <tr><td>Ball + socket join</td><td>Assembly connector</td></tr>
+    </table>
+  </div>
+
+  <!-- 8. PROCESS VIEW -->
+  <div class="section" id="process">
+    <div class="section-label">Section 08</div>
+    <h2>Process View</h2>
+    <p>Concerned with <strong>dynamic aspects</strong> — runtime behaviour, processes, and how they communicate.</p>
+
+    <h3>Activity Diagrams</h3>
+    <div class="callout">
+      <div class="callout-icon">📌</div>
+      <div class="callout-body">Show the <strong>workflow</strong> of a system. Similar to state diagrams but show <em>activities</em> not object states.</div>
+    </div>
+
+    <!-- Activity Diagram SVG -->
+    <div class="uml-wrap">
+      <div class="uml-svg-container">
+        <svg width="200" height="360" viewBox="0 0 200 360" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:auto">
+          <defs>
+            <marker id="adarrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+              <polygon points="0 0, 8 3, 0 6" fill="#333"/>
+            </marker>
+          </defs>
+          <!-- Start -->
+          <circle cx="100" cy="20" r="12" fill="#333"/>
+          <!-- Arrow -->
+          <line x1="100" y1="32" x2="100" y2="55" stroke="#333" stroke-width="1.5" marker-end="url(#adarrow)"/>
+          <!-- Activity 1 -->
+          <rect x="40" y="55" width="120" height="36" rx="18" fill="#e3f2fd" stroke="#1e88e5" stroke-width="2"/>
+          <text x="100" y="78" text-anchor="middle" fill="#1565c0" font-size="12">Submit to Marker</text>
+          <line x1="100" y1="91" x2="100" y2="115" stroke="#333" stroke-width="1.5" marker-end="url(#adarrow)"/>
+          <!-- Activity 2 -->
+          <rect x="40" y="115" width="120" height="36" rx="18" fill="#e3f2fd" stroke="#1e88e5" stroke-width="2"/>
+          <text x="100" y="138" text-anchor="middle" fill="#1565c0" font-size="12">Enter Queue</text>
+          <line x1="100" y1="151" x2="100" y2="175" stroke="#333" stroke-width="1.5" marker-end="url(#adarrow)"/>
+          <!-- Decision diamond -->
+          <polygon points="100,175 130,200 100,225 70,200" fill="#fff9c4" stroke="#f9a825" stroke-width="2"/>
+          <text x="100" y="204" text-anchor="middle" fill="#f57f17" font-size="10">pos==0?</text>
+          <!-- Yes arrow down -->
+          <line x1="100" y1="225" x2="100" y2="248" stroke="#333" stroke-width="1.5" marker-end="url(#adarrow)"/>
+          <text x="108" y="240" fill="#555" font-size="10">Yes</text>
+          <!-- No arrow loop back -->
+          <path d="M70,200 Q20,200 20,133 Q20,115 40,115" stroke="#e53935" stroke-width="1.5" fill="none" marker-end="url(#adarrow)"/>
+          <text x="8" y="185" fill="#e53935" font-size="9">No</text>
+          <!-- Judging -->
+          <rect x="40" y="248" width="120" height="36" rx="18" fill="#e3f2fd" stroke="#1e88e5" stroke-width="2"/>
+          <text x="100" y="271" text-anchor="middle" fill="#1565c0" font-size="12">Judging</text>
+          <line x1="100" y1="284" x2="100" y2="308" stroke="#333" stroke-width="1.5" marker-end="url(#adarrow)"/>
+          <!-- Feedback -->
+          <rect x="40" y="308" width="120" height="36" rx="18" fill="#e3f2fd" stroke="#1e88e5" stroke-width="2"/>
+          <text x="100" y="331" text-anchor="middle" fill="#1565c0" font-size="12">Feedback returned</text>
+          <line x1="100" y1="344" x2="100" y2="352" stroke="#333" stroke-width="1.5"/>
+          <!-- End -->
+          <circle cx="100" cy="352" r="6" fill="white" stroke="#333" stroke-width="2"/>
+          <circle cx="100" cy="352" r="3" fill="#333"/>
+        </svg>
+        <p style="text-align:center;color:#555;font-size:12px;margin-top:8px">Activity Diagram — Assignment Marking Workflow</p>
+      </div>
+    </div>
+
+    <h3>Sequence Diagrams</h3>
+    <div class="callout">
+      <div class="callout-icon">📌</div>
+      <div class="callout-body">Show how components/objects interact <strong>over time</strong>. Typically associated with use case realisation of the logical view.</div>
+    </div>
+
+    <!-- Sequence Diagram SVG -->
+    <div class="uml-wrap">
+      <div class="uml-svg-container">
+        <svg width="500" height="280" viewBox="0 0 500 280" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:auto">
+          <defs>
+            <marker id="seqarr" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+              <polygon points="0 0, 8 3, 0 6" fill="#333"/>
+            </marker>
+            <marker id="retarr" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+              <polygon points="0 0, 8 3, 0 6" fill="#555"/>
+            </marker>
+          </defs>
+
+          <!-- Lifelines -->
+          <!-- Client -->
+          <rect x="30" y="20" width="80" height="30" rx="4" fill="#1e88e5" stroke="#1565c0"/>
+          <text x="70" y="40" text-anchor="middle" fill="white" font-size="12" font-weight="600">Client</text>
+          <line x1="70" y1="50" x2="70" y2="265" stroke="#1e88e5" stroke-width="1.5" stroke-dasharray="5,4"/>
+
+          <!-- Moodle Server -->
+          <rect x="185" y="20" width="120" height="30" rx="4" fill="#43a047" stroke="#1b5e20"/>
+          <text x="245" y="40" text-anchor="middle" fill="white" font-size="12" font-weight="600">Moodle Server</text>
+          <line x1="245" y1="50" x2="245" y2="265" stroke="#43a047" stroke-width="1.5" stroke-dasharray="5,4"/>
+
+          <!-- Marker -->
+          <rect x="380" y="20" width="90" height="30" rx="4" fill="#e53935" stroke="#b71c1c"/>
+          <text x="425" y="40" text-anchor="middle" fill="white" font-size="12" font-weight="600">Marker</text>
+          <line x1="425" y1="50" x2="425" y2="265" stroke="#e53935" stroke-width="1.5" stroke-dasharray="5,4"/>
+
+          <!-- Activation bars -->
+          <rect x="66" y="80" width="8" height="160" fill="#1e88e5" opacity="0.4" rx="2"/>
+          <rect x="241" y="90" width="8" height="150" fill="#43a047" opacity="0.4" rx="2"/>
+          <rect x="421" y="100" width="8" height="80" fill="#e53935" opacity="0.4" rx="2"/>
+
+          <!-- Messages -->
+          <line x1="74" y1="90" x2="241" y2="90" stroke="#333" stroke-width="1.5" marker-end="url(#seqarr)"/>
+          <text x="155" y="84" text-anchor="middle" fill="#333" font-size="11">submit(sub)</text>
+
+          <line x1="245" y1="100" x2="421" y2="100" stroke="#333" stroke-width="1.5" marker-end="url(#seqarr)"/>
+          <text x="330" y="94" text-anchor="middle" fill="#333" font-size="11">mark(sub)</text>
+
+          <!-- Loop box -->
+          <rect x="85" y="118" width="340" height="80" rx="4" fill="none" stroke="#888" stroke-width="1.5" stroke-dasharray="6,3"/>
+          <text x="92" y="132" fill="#888" font-size="10">loop [queuePosition != 0]</text>
+
+          <line x1="74" y1="140" x2="241" y2="140" stroke="#333" stroke-width="1.5" marker-end="url(#seqarr)"/>
+          <text x="155" y="134" text-anchor="middle" fill="#333" font-size="11">getQueuePosition()</text>
+
+          <line x1="241" y1="155" x2="74" y2="155" stroke="#555" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#retarr)"/>
+          <text x="155" y="149" text-anchor="middle" fill="#555" font-size="11">queuePosition</text>
+
+          <line x1="245" y1="175" x2="421" y2="175" stroke="#333" stroke-width="1.5" marker-end="url(#seqarr)"/>
+          <text x="330" y="169" text-anchor="middle" fill="#333" font-size="11">process(queuePos)</text>
+
+          <line x1="241" y1="215" x2="74" y2="215" stroke="#555" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#retarr)"/>
+          <text x="155" y="209" text-anchor="middle" fill="#555" font-size="11">"Judging"</text>
+
+          <line x1="421" y1="240" x2="241" y2="240" stroke="#555" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#retarr)"/>
+          <text x="330" y="234" text-anchor="middle" fill="#555" font-size="11">results</text>
+
+          <line x1="241" y1="255" x2="74" y2="255" stroke="#555" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#retarr)"/>
+          <text x="155" y="249" text-anchor="middle" fill="#555" font-size="11">feedback</text>
+        </svg>
+        <p style="text-align:center;color:#555;font-size:12px;margin-top:8px">Sequence Diagram — Assignment Submission and Marking</p>
+      </div>
+    </div>
+
+    <h3>Sequence Diagram Key Symbols</h3>
+    <table class="compare-table">
+      <tr><th>Symbol</th><th>Meaning</th></tr>
+      <tr><td>Box on top</td><td>Object / Component</td></tr>
+      <tr><td>Stick figure</td><td>External actor</td></tr>
+      <tr><td>Dashed vertical line</td><td>Lifeline</td></tr>
+      <tr><td>Thin vertical rectangle</td><td>Active process</td></tr>
+      <tr><td>Solid arrow →</td><td>Method call / message</td></tr>
+      <tr><td>Dashed arrow --→</td><td>Return value</td></tr>
+      <tr><td>Large dashed rectangle</td><td>Loop / Alt block</td></tr>
+    </table>
+  </div>
+
+  <!-- 9. PHYSICAL VIEW -->
+  <div class="section" id="physical">
+    <div class="section-label">Section 09</div>
+    <h2>Physical View — Deployment Diagrams</h2>
+    <p>Concerned with the <strong>physical distribution</strong> of the system and connections between distributed parts. The <em>system engineer's</em> perspective.</p>
+
+    <!-- Deployment Diagram SVG -->
+    <div class="uml-wrap">
+      <div class="uml-svg-container">
+        <svg width="560" height="260" viewBox="0 0 560 260" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:auto">
+          <!-- Web Server node (3D box) -->
+          <polygon points="30,80 30,200 170,200 170,80 30,80" fill="#e8f4f8" stroke="#1e88e5" stroke-width="2"/>
+          <polygon points="30,80 50,60 190,60 170,80" fill="#bbdefb" stroke="#1e88e5" stroke-width="2"/>
+          <polygon points="170,80 190,60 190,180 170,200" fill="#90caf9" stroke="#1e88e5" stroke-width="2"/>
+          <text x="100" y="78" text-anchor="middle" fill="#1565c0" font-size="10">&lt;&lt;device&gt;&gt;</text>
+          <text x="100" y="92" text-anchor="middle" fill="#1565c0" font-size="12" font-weight="700">Web Server</text>
+          <!-- Artifact inside -->
+          <rect x="50" y="105" width="100" height="50" rx="4" fill="#e3f2fd" stroke="#1e88e5"/>
+          <text x="100" y="124" text-anchor="middle" fill="#1565c0" font-size="10">&lt;&lt;artifact&gt;&gt;</text>
+          <text x="100" y="138" text-anchor="middle" fill="#1565c0" font-size="11" font-weight="600">Website</text>
+
+          <!-- Connection lines -->
+          <line x1="190" y1="100" x2="270" y2="80" stroke="#555" stroke-width="1.5"/>
+          <line x1="190" y1="150" x2="270" y2="195" stroke="#555" stroke-width="1.5"/>
+          <text x="210" y="170" fill="#777" font-size="10">https:80</text>
+
+          <!-- DB Server node -->
+          <polygon points="270,40 270,140 400,140 400,40 270,40" fill="#f3e5f5" stroke="#7b1fa2" stroke-width="2"/>
+          <polygon points="270,40 290,20 420,20 400,40" fill="#e1bee7" stroke="#7b1fa2" stroke-width="2"/>
+          <polygon points="400,40 420,20 420,120 400,140" fill="#ce93d8" stroke="#7b1fa2" stroke-width="2"/>
+          <text x="335" y="55" text-anchor="middle" fill="#4a148c" font-size="10">&lt;&lt;device&gt;&gt;</text>
+          <text x="335" y="68" text-anchor="middle" fill="#4a148c" font-size="11" font-weight="700">DB Server</text>
+          <rect x="285" y="78" width="100" height="44" rx="4" fill="#f3e5f5" stroke="#7b1fa2"/>
+          <text x="335" y="97" text-anchor="middle" fill="#4a148c" font-size="9">&lt;&lt;artifact&gt;&gt;</text>
+          <text x="335" y="111" text-anchor="middle" fill="#4a148c" font-size="11" font-weight="600">MySQL DB</text>
+
+          <!-- User Client node -->
+          <polygon points="270,170 270,250 400,250 400,170 270,170" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
+          <polygon points="270,170 290,152 420,152 400,170" fill="#c8e6c9" stroke="#2e7d32" stroke-width="2"/>
+          <polygon points="400,170 420,152 420,230 400,250" fill="#a5d6a7" stroke="#2e7d32" stroke-width="2"/>
+          <text x="335" y="184" text-anchor="middle" fill="#1b5e20" font-size="10">&lt;&lt;device&gt;&gt;</text>
+          <text x="335" y="197" text-anchor="middle" fill="#1b5e20" font-size="11" font-weight="700">UserClient</text>
+          <rect x="285" y="208" width="100" height="32" rx="4" fill="#e8f5e9" stroke="#2e7d32"/>
+          <text x="335" y="221" text-anchor="middle" fill="#1b5e20" font-size="9">&lt;&lt;device&gt;&gt;</text>
+          <text x="335" y="233" text-anchor="middle" fill="#1b5e20" font-size="10">Browser / HTML5</text>
+
+          <!-- Legend -->
+          <text x="440" y="60" fill="#555" font-size="11" font-weight="600">Node Types:</text>
+          <text x="440" y="80" fill="#777" font-size="10">3D box = node (device)</text>
+          <text x="440" y="96" fill="#777" font-size="10">Rectangle = artifact</text>
+          <text x="440" y="112" fill="#777" font-size="10">Line = communication</text>
+          <text x="440" y="128" fill="#777" font-size="10">EEN = software env</text>
+          <text x="440" y="144" fill="#777" font-size="10">(server, browser, OS)</text>
+        </svg>
+        <p style="text-align:center;color:#555;font-size:12px;margin-top:8px">Deployment Diagram — 3-Tier Web Application</p>
+      </div>
+    </div>
+
+    <h3>Two Types of Nodes</h3>
+    <div class="grid-2">
+      <div class="card card-blue">
+        <strong style="color:var(--accent2)">Device Node</strong><br>
+        Physical hardware that runs software. E.g. computer, phone, server.
+      </div>
+      <div class="card card-green">
+        <strong style="color:var(--accent3)">EEN — Execution Environment Node</strong><br>
+        Software resource that runs on a device. E.g. OS, web server, browser.
+      </div>
+    </div>
+  </div>
+
+  <!-- 10. SCENARIO VIEW -->
+  <div class="section" id="scenario">
+    <div class="section-label">Section 10</div>
+    <h2>Scenario View — Use Case Diagrams</h2>
+    <p>Describes the system through use cases — interactions between a <strong>role</strong> and a <strong>system</strong> to achieve a <em>goal</em>. Ties all other views together (the "+1").</p>
+
+    <!-- Use Case Diagram SVG -->
+    <div class="uml-wrap">
+      <div class="uml-svg-container">
+        <svg width="540" height="280" viewBox="0 0 540 280" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:auto">
+          <!-- System boundary -->
+          <rect x="120" y="20" width="280" height="240" rx="8" fill="#f5f5f5" stroke="#888" stroke-width="2"/>
+          <text x="260" y="38" text-anchor="middle" fill="#555" font-size="13" font-weight="700">Online Shopping</text>
+
+          <!-- Use cases (ovals) -->
+          <ellipse cx="260" cy="80" rx="60" ry="22" fill="#e3f2fd" stroke="#1e88e5" stroke-width="1.5"/>
+          <text x="260" y="85" text-anchor="middle" fill="#1565c0" font-size="11" font-weight="600">View Items</text>
+
+          <ellipse cx="260" cy="148" rx="60" ry="22" fill="#e3f2fd" stroke="#1e88e5" stroke-width="1.5"/>
+          <text x="260" y="153" text-anchor="middle" fill="#1565c0" font-size="11" font-weight="600">Make Purchase</text>
+
+          <ellipse cx="260" cy="218" rx="60" ry="22" fill="#e3f2fd" stroke="#1e88e5" stroke-width="1.5"/>
+          <text x="260" y="223" text-anchor="middle" fill="#1565c0" font-size="11" font-weight="600">Checkout</text>
+
+          <!-- Include arrows -->
+          <line x1="260" y1="102" x2="260" y2="126" stroke="#888" stroke-width="1" stroke-dasharray="4,3"/>
+          <text x="268" y="118" fill="#888" font-size="9">«include»</text>
+          <line x1="260" y1="170" x2="260" y2="196" stroke="#888" stroke-width="1" stroke-dasharray="4,3"/>
+          <text x="268" y="188" fill="#888" font-size="9">«include»</text>
+
+          <!-- Customer (Web Customer) actor -->
+          <circle cx="60" cy="100" r="12" fill="none" stroke="#333" stroke-width="2"/>
+          <line x1="60" y1="112" x2="60" y2="145" stroke="#333" stroke-width="2"/>
+          <line x1="40" y1="125" x2="80" y2="125" stroke="#333" stroke-width="2"/>
+          <line x1="60" y1="145" x2="42" y2="165" stroke="#333" stroke-width="2"/>
+          <line x1="60" y1="145" x2="78" y2="165" stroke="#333" stroke-width="2"/>
+          <text x="60" y="178" text-anchor="middle" fill="#333" font-size="11" font-weight="600">Web Customer</text>
+
+          <!-- Association lines customer to use cases -->
+          <line x1="80" y1="105" x2="200" y2="82" stroke="#555" stroke-width="1.5"/>
+          <line x1="80" y1="120" x2="200" y2="148" stroke="#555" stroke-width="1.5"/>
+          <line x1="80" y1="130" x2="200" y2="218" stroke="#555" stroke-width="1.5"/>
+
+          <!-- Payment Service actor -->
+          <circle cx="480" cy="148" r="12" fill="none" stroke="#333" stroke-width="2"/>
+          <line x1="480" y1="160" x2="480" y2="193" stroke="#333" stroke-width="2"/>
+          <line x1="460" y1="173" x2="500" y2="173" stroke="#333" stroke-width="2"/>
+          <line x1="480" y1="193" x2="462" y2="213" stroke="#333" stroke-width="2"/>
+          <line x1="480" y1="193" x2="498" y2="213" stroke="#333" stroke-width="2"/>
+          <text x="480" y="226" text-anchor="middle" fill="#333" font-size="11" font-weight="600">Payment Service</text>
+
+          <!-- Association payment to checkout -->
+          <line x1="460" y1="165" x2="320" y2="225" stroke="#555" stroke-width="1.5"/>
+
+          <!-- Legend -->
+          <text x="15" y="242" fill="#555" font-size="10" font-weight="600">Stick figure = Actor</text>
+          <text x="15" y="256" fill="#555" font-size="10">Oval = Use Case</text>
+          <text x="15" y="270" fill="#555" font-size="10">Box = System boundary</text>
+        </svg>
+        <p style="text-align:center;color:#555;font-size:12px;margin-top:8px">Use Case Diagram — Online Shopping System</p>
+      </div>
+    </div>
+
+    <h3>Use Case Diagram Symbols</h3>
+    <table class="compare-table">
+      <tr><th>Symbol</th><th>Meaning</th></tr>
+      <tr><td>Stick figure</td><td>Actor (person or external system)</td></tr>
+      <tr><td>Oval / Ellipse</td><td>Use case</td></tr>
+      <tr><td>Rectangle</td><td>System boundary</td></tr>
+      <tr><td>Solid line</td><td>Association</td></tr>
+      <tr><td>Dashed arrow «include»</td><td>Always includes other use case</td></tr>
+      <tr><td>Dashed arrow «extend»</td><td>Optionally includes other use case</td></tr>
+      <tr><td>Hollow arrow ▷</td><td>Generalization (inheritance)</td></tr>
+    </table>
+  </div>
+
+  <hr class="divider">
+
+  <!-- MASTER CHEAT MNEMONIC -->
+  <div class="section">
+    <div class="section-label">Quick Memory</div>
+    <h2>Master Mnemonics Summary</h2>
+    <div class="grid-2">
+      <div class="mnemonic">
+        <div class="mnemonic-label">Decomposition Principles</div>
+        <div class="mnemonic-title" style="font-size:1.1rem">M  A  E</div>
+        <p style="font-size:0.85rem; color:var(--muted)">"Make Amazing Engines"<br><strong>M</strong>odularity · <strong>A</strong>bstraction · <strong>E</strong>ncapsulation</p>
+      </div>
+      <div class="mnemonic">
+        <div class="mnemonic-label">4+1 Views</div>
+        <div class="mnemonic-title" style="font-size:1.1rem">L  D  P  P  S</div>
+        <p style="font-size:0.85rem; color:var(--muted)">"Lazy Dogs Play Past Sundown"<br><strong>L</strong>ogical · <strong>D</strong>ev · <strong>P</strong>rocess · <strong>P</strong>hysical · <strong>S</strong>cenarios</p>
+      </div>
+      <div class="mnemonic">
+        <div class="mnemonic-label">Key Decisions</div>
+        <div class="mnemonic-title" style="font-size:1.1rem">S  C  C</div>
+        <p style="font-size:0.85rem; color:var(--muted)">"Smart Choices Create"<br><strong>S</strong>ystem Decomp · <strong>C</strong>ross-cutting · <strong>C</strong>onceptual Integrity</p>
+      </div>
+      <div class="mnemonic">
+        <div class="mnemonic-label">Software Hierarchy</div>
+        <div class="mnemonic-title" style="font-size:1.1rem">D  A  O  M  C  S</div>
+        <p style="font-size:0.85rem; color:var(--muted)">"Darn Algorithms Often Make Complex Systems"<br><strong>D</strong>ata · <strong>A</strong>lgo · <strong>O</strong>bjects · <strong>M</strong>odules · <strong>C</strong>omponents · <strong>S</strong>ystems</p>
+      </div>
+    </div>
+  </div>
+
+  <div style="text-align:center; padding: 20px 0; color: var(--muted); font-size:0.82rem;">
+    Software Architecture Notes · S5 · Made for Study 📚
+  </div>
+
+</div>
+</body>
+</html>
